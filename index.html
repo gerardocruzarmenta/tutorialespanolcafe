@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómo preparar un café</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: #f5f5f3; display: flex; justify-content: center; padding: 2rem 1rem; min-height: 100vh; }
+  .ficha { max-width: 640px; width: 100%; background: #fff; border-radius: 16px; padding: 2rem 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .header { text-align: center; margin-bottom: 1.5rem; }
+  .titulo { font-size: 22px; font-weight: 500; color: #1a1a1a; margin-bottom: 4px; }
+  .subtitulo { font-size: 14px; color: #666; }
+  .instruccion { background: #f5f5f3; border-radius: 8px; padding: 0.75rem 1rem; font-size: 14px; color: #555; margin-bottom: 1.5rem; }
+  .banco { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+  .banco-titulo { font-size: 13px; font-weight: 500; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+  .verbos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .verbo-chip { background: #E1F5EE; color: #085041; border-radius: 20px; padding: 4px 14px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1.5px solid transparent; user-select: none; transition: border-color 0.15s; }
+  .verbo-chip:hover { border-color: #1D9E75; }
+  .verbo-chip.usado { opacity: 0.35; pointer-events: none; }
+  .pasos { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+  .paso { display: flex; align-items: center; gap: 12px; background: #fff; border: 0.5px solid #ddd; border-radius: 8px; padding: 0.75rem 1rem; }
+  .num { width: 28px; height: 28px; border-radius: 50%; background: #E1F5EE; color: #085041; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+  .linea { display: flex; align-items: center; gap: 6px; flex: 1; font-size: 15px; color: #1a1a1a; flex-wrap: wrap; }
+  .blank { display: inline-flex; align-items: center; justify-content: center; min-width: 90px; height: 30px; border-bottom: 2px solid #1D9E75; background: transparent; cursor: pointer; font-size: 15px; font-weight: 500; color: #0F6E56; padding: 0 8px; border-radius: 2px; transition: background 0.15s; }
+  .blank:hover { background: #E1F5EE; }
+  .blank.correcto { color: #0F6E56; border-color: #1D9E75; background: #E1F5EE; cursor: default; }
+  .blank.incorrecto { color: #993C1D; border-color: #D85A30; background: #FAECE7; cursor: pointer; }
+  .botones { display: flex; gap: 10px; justify-content: center; margin-bottom: 1rem; }
+  button { padding: 8px 20px; border-radius: 8px; border: 0.5px solid #ccc; background: transparent; color: #1a1a1a; font-size: 14px; cursor: pointer; }
+  button:hover { background: #f5f5f3; }
+  button.primary { background: #1D9E75; border-color: #1D9E75; color: #fff; }
+  button.primary:hover { background: #0F6E56; }
+  .resultado { text-align: center; font-size: 15px; padding: 0.75rem; border-radius: 8px; margin-top: 0.5rem; display: none; }
+  .resultado.bien { background: #E1F5EE; color: #085041; }
+  .resultado.mal { background: #FAECE7; color: #712B13; }
+  .emoji-grande { font-size: 28px; }
+</style>
+</head>
+<body>
+<div class="ficha">
+  <div class="header">
+    <p class="titulo">Cómo preparar un café ☕</p>
+    <p class="subtitulo">Completa cada paso con el verbo correcto en imperativo</p>
+  </div>
+
+  <div class="instruccion">
+    <strong>Instrucciones:</strong> Haz clic en un verbo del banco y luego en el espacio donde va. Puedes intentarlo las veces que necesites.
+  </div>
+
+  <div class="banco">
+    <p class="banco-titulo">Banco de verbos</p>
+    <div class="verbos" id="banco">
+      <span class="verbo-chip" data-verbo="Pon" onclick="seleccionar(this)">Pon</span>
+      <span class="verbo-chip" data-verbo="Agrega" onclick="seleccionar(this)">Agrega</span>
+      <span class="verbo-chip" data-verbo="Espera" onclick="seleccionar(this)">Espera</span>
+      <span class="verbo-chip" data-verbo="Prende" onclick="seleccionar(this)">Prende</span>
+      <span class="verbo-chip" data-verbo="Sirve" onclick="seleccionar(this)">Sirve</span>
+      <span class="verbo-chip" data-verbo="Checa" onclick="seleccionar(this)">Checa</span>
+      <span class="verbo-chip" data-verbo="Mezcla" onclick="seleccionar(this)">Mezcla</span>
+      <span class="verbo-chip" data-verbo="Llena" onclick="seleccionar(this)">Llena</span>
+    </div>
+  </div>
+
+  <div class="pasos">
+    <div class="paso">
+      <div class="num">1</div>
+      <div class="linea">
+        <span class="blank" data-correcto="Pon" onclick="colocar(this)">_______</span>
+        <span>el filtro en la cafetera.</span>
+      </div>
+    </div>
+    <div class="paso">
+      <div class="num">2</div>
+      <div class="linea">
+        <span class="blank" data-correcto="Agrega" onclick="colocar(this)">_______</span>
+        <span>dos cucharadas de café.</span>
+      </div>
+    </div>
+    <div class="paso">
+      <div class="num">3</div>
+      <div class="linea">
+        <span class="blank" data-correcto="Llena" onclick="colocar(this)">_______</span>
+        <span>la cafetera con agua.</span>
+      </div>
+    </div>
+    <div class="paso">
+      <div class="num">4</div>
+      <div class="linea">
+        <span class="blank" data-correcto="Prende" onclick="colocar(this)">_______</span>
+        <span>la cafetera.</span>
+      </div>
+    </div>
+    <div class="paso">
+      <div class="num">5</div>
+      <div class="linea">
+        <span class="blank" data-correcto="Espera" onclick="colocar(this)">_______</span>
+        <span>tres minutos.</span>
+      </div>
+    </div>
+    <div class="paso">
+      <div class="num">6</div>
+      <div class="linea">
+        <span class="blank" data-correcto="Checa" onclick="colocar(this)">_______</span>
+        <span>la temperatura.</span>
+      </div>
+    </div>
+    <div class="paso">
+      <div class="num">7</div>
+      <div class="linea">
+        <span class="blank" data-correcto="Sirve" onclick="colocar(this)">_______</span>
+        <span>el café en tu taza favorita.</span>
+      </div>
+    </div>
+    <div class="paso">
+      <div class="num">8</div>
+      <div class="linea">
+        <span class="blank" data-correcto="Mezcla" onclick="colocar(this)">_______</span>
+        <span>con azúcar o leche si quieres.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="botones">
+    <button onclick="verificar()" class="primary">Verificar respuestas</button>
+    <button onclick="reiniciar()">Reiniciar</button>
+  </div>
+  <div class="resultado" id="resultado"></div>
+</div>
+
+<script>
+  let seleccionado = null;
+  const TOTAL = 8;
+
+  function seleccionar(chip) {
+    if (chip.classList.contains('usado')) return;
+    document.querySelectorAll('.verbo-chip').forEach(c => c.style.outline = 'none');
+    if (seleccionado === chip) { seleccionado = null; return; }
+    seleccionado = chip;
+    chip.style.outline = '2px solid #1D9E75';
+  }
+
+  function colocar(blank) {
+    if (!seleccionado) return;
+    const anterior = blank.dataset.puesto;
+    if (anterior) {
+      document.querySelectorAll('.verbo-chip').forEach(c => { if (c.dataset.verbo === anterior) c.classList.remove('usado'); });
+    }
+    blank.textContent = seleccionado.dataset.verbo;
+    blank.dataset.puesto = seleccionado.dataset.verbo;
+    blank.classList.remove('correcto','incorrecto');
+    seleccionado.classList.add('usado');
+    seleccionado.style.outline = 'none';
+    seleccionado = null;
+  }
+
+  function verificar() {
+    const blanks = document.querySelectorAll('.blank');
+    let correctos = 0;
+    blanks.forEach(b => {
+      if (!b.dataset.puesto) return;
+      if (b.dataset.puesto === b.dataset.correcto) {
+        b.classList.add('correcto'); b.classList.remove('incorrecto'); correctos++;
+      } else {
+        b.classList.add('incorrecto'); b.classList.remove('correcto');
+      }
+    });
+    const res = document.getElementById('resultado');
+    res.style.display = 'block';
+    if (correctos === TOTAL) {
+      res.className = 'resultado bien';
+      res.innerHTML = '<span class="emoji-grande">🎉</span><br>¡Perfecto! Ya sabes preparar un café en español.';
+    } else {
+      res.className = 'resultado mal';
+      res.innerHTML = `Tienes ${correctos} de ${TOTAL} correctos. Los espacios en rojo necesitan corrección. ¡Inténtalo de nuevo!`;
+    }
+  }
+
+  function reiniciar() {
+    document.querySelectorAll('.blank').forEach(b => {
+      b.textContent = '_______';
+      b.dataset.puesto = '';
+      b.classList.remove('correcto','incorrecto');
+    });
+    document.querySelectorAll('.verbo-chip').forEach(c => {
+      c.classList.remove('usado');
+      c.style.outline = 'none';
+    });
+    seleccionado = null;
+    const res = document.getElementById('resultado');
+    res.style.display = 'none';
+    res.className = 'resultado';
+  }
+</script>
+</body>
+</html>
